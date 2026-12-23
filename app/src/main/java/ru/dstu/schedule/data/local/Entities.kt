@@ -4,6 +4,11 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
+object ScheduleOwnerKey {
+    fun group(id: Int): String = "group:$id"
+    fun teacher(id: Int): String = "teacher:$id"
+}
+
 @Entity(
     tableName = "groups",
     indices = [
@@ -21,17 +26,34 @@ data class GroupEntity(
 )
 
 @Entity(
+    tableName = "teachers",
+    indices = [
+        Index(value = ["searchKey"])
+    ]
+)
+data class TeacherEntity(
+    @PrimaryKey val id: Int,
+    val name: String,
+    val department: String,
+    val yearName: String,
+    val searchKey: String
+)
+
+@Entity(
     tableName = "lessons",
     indices = [
-        Index(value = ["groupId"]),
-        Index(value = ["groupId", "startEpochMillis"]),
-        Index(value = ["groupId", "dateIso"])
+        Index(value = ["ownerKey"]),
+        Index(value = ["ownerKey", "startEpochMillis"]),
+        Index(value = ["ownerKey", "dateIso"])
     ]
 )
 data class LessonEntity(
     @PrimaryKey val uniqueKey: String,
     val code: Long,
-    val groupId: Int,
+    val ownerKey: String,
+    val groupName: String,
+    val teacherId: Int,
+    val teacherPosition: String,
     val dateIso: String,
     val startIso: String,
     val endIso: String,

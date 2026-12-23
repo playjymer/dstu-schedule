@@ -24,8 +24,10 @@ data class UserPrefs(
     val subgroupFilter: Int = 0,
     val showNextDuringCurrent: Boolean = false,
     val useDynamicColors: Boolean = false,
+    val notificationsEnabled: Boolean = true,
     val lastSyncedAtMillis: Long = 0L,
     val groupsLastSyncedAtMillis: Long = 0L,
+    val teachersLastSyncedAtMillis: Long = 0L,
     val serverUploadedAt: String = "",
     val curWeekNumber: Int = 0,
     val curWeekTypeName: String = "",
@@ -47,8 +49,10 @@ class UserPreferencesRepository(private val context: Context) {
         val SUBGROUP_FILTER = intPreferencesKey("subgroup_filter")
         val SHOW_NEXT_DURING_CURRENT = booleanPreferencesKey("show_next_during_current")
         val USE_DYNAMIC_COLORS = booleanPreferencesKey("use_dynamic_colors")
+        val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         val LAST_SYNCED_AT = longPreferencesKey("last_synced_at_millis")
         val GROUPS_LAST_SYNCED_AT = longPreferencesKey("groups_last_synced_at_millis")
+        val TEACHERS_LAST_SYNCED_AT = longPreferencesKey("teachers_last_synced_at_millis")
         val SERVER_UPLOADED_AT = stringPreferencesKey("server_uploaded_at")
         val CUR_WEEK_NUMBER = intPreferencesKey("cur_week_number")
         val CUR_WEEK_TYPE_NAME = stringPreferencesKey("cur_week_type_name")
@@ -93,10 +97,23 @@ class UserPreferencesRepository(private val context: Context) {
         }
     }
 
+    suspend fun updateNotificationsEnabled(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.NOTIFICATIONS_ENABLED] = enabled
+        }
+    }
+
     suspend fun markGroupsSynced(year: String, syncedAtMillis: Long) {
         context.dataStore.edit { prefs ->
             if (year.isNotBlank()) prefs[Keys.ACADEMIC_YEAR] = year
             prefs[Keys.GROUPS_LAST_SYNCED_AT] = syncedAtMillis
+        }
+    }
+
+    suspend fun markTeachersSynced(year: String, syncedAtMillis: Long) {
+        context.dataStore.edit { prefs ->
+            if (year.isNotBlank()) prefs[Keys.ACADEMIC_YEAR] = year
+            prefs[Keys.TEACHERS_LAST_SYNCED_AT] = syncedAtMillis
         }
     }
 
@@ -134,8 +151,10 @@ class UserPreferencesRepository(private val context: Context) {
         subgroupFilter = p[Keys.SUBGROUP_FILTER] ?: 0,
         showNextDuringCurrent = p[Keys.SHOW_NEXT_DURING_CURRENT] ?: false,
         useDynamicColors = p[Keys.USE_DYNAMIC_COLORS] ?: false,
+        notificationsEnabled = p[Keys.NOTIFICATIONS_ENABLED] ?: true,
         lastSyncedAtMillis = p[Keys.LAST_SYNCED_AT] ?: 0L,
         groupsLastSyncedAtMillis = p[Keys.GROUPS_LAST_SYNCED_AT] ?: 0L,
+        teachersLastSyncedAtMillis = p[Keys.TEACHERS_LAST_SYNCED_AT] ?: 0L,
         serverUploadedAt = p[Keys.SERVER_UPLOADED_AT].orEmpty(),
         curWeekNumber = p[Keys.CUR_WEEK_NUMBER] ?: 0,
         curWeekTypeName = p[Keys.CUR_WEEK_TYPE_NAME].orEmpty(),

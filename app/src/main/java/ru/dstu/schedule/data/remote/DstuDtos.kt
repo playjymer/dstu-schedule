@@ -34,6 +34,21 @@ data class GroupDto(
 )
 
 @Serializable
+data class TeacherListResponseDto(
+    @SerialName("data") val data: List<TeacherDto> = emptyList(),
+    @SerialName("state") val state: Int? = null,
+    @SerialName("msg") val message: String? = null
+)
+
+@Serializable
+data class TeacherDto(
+    @SerialName("id") val id: Int = 0,
+    @SerialName("name") val name: String = "",
+    @SerialName("kaf") val department: String? = null,
+    @SerialName("idFromRasp") val idFromRasp: Boolean? = null
+)
+
+@Serializable
 data class ScheduleResponseDto(
     @SerialName("data") val data: ScheduleDataDto? = null,
     @SerialName("state") val state: Int? = null,
@@ -81,6 +96,8 @@ data class LessonDto(
     @SerialName("дисциплина") val discipline: String = "",
     @SerialName("преподаватель") val teacherFull: String? = null,
     @SerialName("фиоПреподавателя") val teacherShort: String? = null,
+    @SerialName("кодПреподавателя") val teacherId: Int = 0,
+    @SerialName("должность") val teacherPosition: String? = null,
     @SerialName("аудитория") val auditorium: String? = null,
     @SerialName("учебныйГод") val academicYear: String? = null,
     @SerialName("группа") val groupName: String? = null,

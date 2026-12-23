@@ -7,7 +7,6 @@
     android:orientation="vertical"
     android:padding="12dp">
 
-    <!-- Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -15,24 +14,52 @@
         android:orientation="horizontal"
         android:paddingBottom="8dp">
 
+        <LinearLayout
+            android:id="@+id/w_status_pill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_status_pill_shape_dynamic"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="3dp">
+
+            <ImageView
+                android:id="@+id/w_live_dot"
+                android:layout_width="6dp"
+                android:layout_height="6dp"
+                android:layout_marginEnd="6dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/widget_live_dot_shape_dynamic"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/w_header_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:text="Через 24 мин"
+                android:textColor="@color/widget_dyn_pill_text"
+                android:textSize="11sp" />
+        </LinearLayout>
+
         <TextView
-            android:id="@+id/w_header_status"
+            android:id="@+id/w_spacer"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:fontFamily="sans-serif-medium"
-            android:fontFeatureSettings="tnum"
-            android:maxLines="1"
-            android:text="Через 24 мин"
-            android:textColor="@color/widget_dyn_accent"
-            android:textSize="12sp" />
+            android:text="" />
 
         <TextView
             android:id="@+id/w_group_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif"
+            android:fontFamily="sans-serif-medium"
             android:fontFeatureSettings="tnum"
             android:maxLines="1"
             android:paddingStart="8dp"
@@ -45,14 +72,13 @@
             android:id="@+id/w_refresh_btn"
             android:layout_width="28dp"
             android:layout_height="28dp"
-            android:background="@android:color/transparent"
+            android:background="@drawable/widget_icon_btn_shape_dynamic"
             android:contentDescription="@string/widget_refresh_cd"
-            android:padding="4dp"
+            android:padding="6dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_widget_refresh_dynamic" />
     </LinearLayout>
 
-    <!-- Main Lesson Card -->
     <LinearLayout
         android:id="@+id/w_content_card"
         android:layout_width="match_parent"
@@ -65,7 +91,7 @@
 
         <ImageView
             android:id="@+id/w_stripe"
-            android:layout_width="3dp"
+            android:layout_width="4dp"
             android:layout_height="match_parent"
             android:importantForAccessibility="no"
             android:scaleType="fitXY"
@@ -76,7 +102,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:paddingStart="10dp">
+            android:paddingStart="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -94,23 +120,23 @@
                     android:maxLines="1"
                     android:text="10:15 – 11:50"
                     android:textColor="@color/widget_dyn_text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/w_room"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/widget_room_chip_shape_dynamic"
+                    android:background="@drawable/widget_room_chip_hero_shape_dynamic"
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
                     android:fontFeatureSettings="tnum"
                     android:maxLines="1"
-                    android:paddingStart="8dp"
+                    android:paddingStart="9dp"
                     android:paddingTop="3dp"
-                    android:paddingEnd="8dp"
+                    android:paddingEnd="9dp"
                     android:paddingBottom="3dp"
                     android:text="8-322"
-                    android:textColor="@color/widget_dyn_chip_text"
+                    android:textColor="@color/widget_dyn_hero_chip_text"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -124,7 +150,7 @@
                 android:paddingTop="6dp"
                 android:text="Физика"
                 android:textColor="@color/widget_dyn_text_primary"
-                android:textSize="16sp" />
+                android:textSize="17sp" />
 
             <TextView
                 android:id="@+id/w_meta"
@@ -133,7 +159,7 @@
                 android:ellipsize="end"
                 android:fontFamily="sans-serif"
                 android:maxLines="1"
-                android:paddingTop="4dp"
+                android:paddingTop="3dp"
                 android:text="Лекция, Лемешко Г. Ф."
                 android:textColor="@color/widget_dyn_text_secondary"
                 android:textSize="12sp" />
@@ -142,7 +168,7 @@
                 android:id="@+id/w_progress"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
-                android:layout_height="4dp"
+                android:layout_height="5dp"
                 android:layout_marginTop="8dp"
                 android:max="100"
                 android:progress="40"
@@ -159,7 +185,8 @@
         android:fontFamily="sans-serif"
         android:fontFeatureSettings="tnum"
         android:maxLines="1"
-        android:paddingTop="8dp"
+        android:paddingStart="4dp"
+        android:paddingTop="6dp"
         android:text="Далее 12:00: Дискретная математика (1-305)"
         android:textColor="@color/widget_dyn_text_muted"
         android:textSize="11sp"

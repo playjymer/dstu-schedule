@@ -5,6 +5,7 @@ import ru.dstu.schedule.data.ScheduleRepository
 import ru.dstu.schedule.data.local.AppDatabase
 import ru.dstu.schedule.data.local.UserPreferencesRepository
 import ru.dstu.schedule.data.remote.DstuApiClient
+import ru.dstu.schedule.notify.ScheduleNotifier
 import ru.dstu.schedule.worker.NetworkConnectivityMonitor
 import ru.dstu.schedule.worker.SyncScheduleWorker
 
@@ -31,6 +32,7 @@ class DstuScheduleApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        ScheduleNotifier.ensureChannel(this)
         container.connectivityMonitor.start()
         SyncScheduleWorker.schedulePeriodic(this)
     }

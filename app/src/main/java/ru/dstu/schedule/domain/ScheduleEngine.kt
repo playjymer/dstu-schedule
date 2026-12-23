@@ -28,6 +28,13 @@ data class LessonSlot(
         get() = listOf(primary) + parallel
 }
 
+data class TeacherWorkloadSummary(
+    val todayPairs: Int,
+    val weekPairs: Int,
+    val uniqueGroupsCount: Int,
+    val totalSemesterPairs: Int
+)
+
 data class UpcomingScheduleSnapshot(
     val ongoingSlot: LessonSlot?,
     val displayPrimary: LessonSlot?,
@@ -343,6 +350,35 @@ object ScheduleEngine {
         val daysFromMonday = ChronoUnit.DAYS.between(anchor.with(java.time.DayOfWeek.MONDAY), anchor).toInt()
         val monday = anchor.minusDays(daysFromMonday.toLong())
         return (0..6).map { monday.plusDays(it.toLong()) }
+    }
+
+    fun computeTeacherWorkload(
+        lessons: List<LessonEntity>,
+        anchorDate: LocalDate
+    ): TeacherWorkloadSummary {
+        val todayIso = anchorDate.toString()
+        val weekIsoSet = weekDaysOf(anchorDate).map { it.toString() }.toSet()
+
+        val allSlots = lessons.map { it.dateIso to it.startTime }.toSet()
+        val todaySlots = lessons.asSequence()
+            .filter { it.dateIso == todayIso }
+            .map { it.dateIso to it.startTime }
+            .toSet()
+        val weekSlots = lessons.asSequence()
+            .filter { it.dateIso in weekIsoSet }
+            .map { it.dateIso to it.startTime }
+            .toSet()
+        val uniqueGroups = lessons.asSequence()
+            .map { it.groupName.trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
+
+        return TeacherWorkloadSummary(
+            todayPairs = todaySlots.size,
+            weekPairs = weekSlots.size,
+            uniqueGroupsCount = uniqueGroups.size,
+            totalSemesterPairs = allSlots.size
+        )
     }
 
     private fun computeNextRefreshMillis(

@@ -28,24 +28,42 @@ interface ScheduleDao {
         insertGroups(groups)
     }
 
-    @Query("SELECT * FROM lessons WHERE groupId = :groupId ORDER BY startEpochMillis ASC, subgroup ASC, lessonNumber ASC")
-    fun observeLessonsForGroup(groupId: Int): Flow<List<LessonEntity>>
+    @Query("SELECT * FROM teachers ORDER BY name COLLATE NOCASE ASC")
+    fun observeAllTeachers(): Flow<List<TeacherEntity>>
 
-    @Query("SELECT * FROM lessons WHERE groupId = :groupId ORDER BY startEpochMillis ASC, subgroup ASC, lessonNumber ASC")
-    suspend fun getLessonsForGroupSync(groupId: Int): List<LessonEntity>
+    @Query("SELECT COUNT(*) FROM teachers")
+    suspend fun getTeacherCount(): Int
 
-    @Query("SELECT COUNT(*) FROM lessons WHERE groupId = :groupId")
-    suspend fun getLessonCountForGroup(groupId: Int): Int
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertTeachers(teachers: List<TeacherEntity>)
+
+    @Query("DELETE FROM teachers")
+    suspend fun deleteAllTeachers()
+
+    @Transaction
+    suspend fun replaceTeachers(teachers: List<TeacherEntity>) {
+        deleteAllTeachers()
+        insertTeachers(teachers)
+    }
+
+    @Query("SELECT * FROM lessons WHERE ownerKey = :ownerKey ORDER BY startEpochMillis ASC, subgroup ASC, lessonNumber ASC")
+    fun observeLessons(ownerKey: String): Flow<List<LessonEntity>>
+
+    @Query("SELECT * FROM lessons WHERE ownerKey = :ownerKey ORDER BY startEpochMillis ASC, subgroup ASC, lessonNumber ASC")
+    suspend fun getLessonsSync(ownerKey: String): List<LessonEntity>
+
+    @Query("SELECT COUNT(*) FROM lessons WHERE ownerKey = :ownerKey")
+    suspend fun getLessonCount(ownerKey: String): Int
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertLessons(lessons: List<LessonEntity>)
 
-    @Query("DELETE FROM lessons WHERE groupId = :groupId")
-    suspend fun deleteLessonsForGroup(groupId: Int)
+    @Query("DELETE FROM lessons WHERE ownerKey = :ownerKey")
+    suspend fun deleteLessons(ownerKey: String)
 
     @Transaction
-    suspend fun replaceLessonsForGroup(groupId: Int, lessons: List<LessonEntity>) {
-        deleteLessonsForGroup(groupId)
+    suspend fun replaceLessons(ownerKey: String, lessons: List<LessonEntity>) {
+        deleteLessons(ownerKey)
         insertLessons(lessons)
     }
 }

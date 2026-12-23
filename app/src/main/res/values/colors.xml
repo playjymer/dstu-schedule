@@ -1,32 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Brand DSTU MD3 Light Widget Palette -->
-    <color name="widget_bg">#F7F6F2</color>
-    <color name="widget_border">#D8D5CC</color>
+    <color name="widget_bg">#EEECE6</color>
+    <color name="widget_border">#DDD9CE</color>
     <color name="widget_card_primary">#FFFFFF</color>
-    <color name="widget_card_secondary">#F1EFE9</color>
-    <color name="widget_chip_bg">#DAE6FA</color>
+    <color name="widget_card_secondary">#F7F6F2</color>
+    <color name="widget_hero_chip_bg">#1652A8</color>
+    <color name="widget_hero_chip_text">#FFFFFF</color>
+    <color name="widget_secondary_chip_bg">#E5E3DC</color>
+    <color name="widget_secondary_chip_text">#2C313A</color>
+    <color name="widget_pill_bg">#DCE7FA</color>
+    <color name="widget_pill_text">#12448F</color>
+    <color name="widget_icon_btn_bg">#E5E3DC</color>
+    <color name="widget_chip_bg">#DCE7FA</color>
     <color name="widget_chip_text">#092A5E</color>
     <color name="widget_text_primary">#181A1F</color>
     <color name="widget_text_secondary">#535865</color>
     <color name="widget_text_muted">#6E7482</color>
     <color name="widget_accent">#1652A8</color>
-    <color name="widget_progress_track">#E1E6EF</color>
-    <color name="widget_icon_tint">#535865</color>
+    <color name="widget_progress_track">#E2E6EE</color>
+    <color name="widget_icon_tint">#3C424F</color>
 
     <!-- Dynamic fallbacks (pre-API 31) -->
-    <color name="widget_dyn_bg">#F7F6F2</color>
-    <color name="widget_dyn_border">#D8D5CC</color>
+    <color name="widget_dyn_bg">#EEECE6</color>
+    <color name="widget_dyn_border">#DDD9CE</color>
     <color name="widget_dyn_card_primary">#FFFFFF</color>
-    <color name="widget_dyn_card_secondary">#F1EFE9</color>
-    <color name="widget_dyn_chip_bg">#DAE6FA</color>
+    <color name="widget_dyn_card_secondary">#F7F6F2</color>
+    <color name="widget_dyn_hero_chip_bg">#1652A8</color>
+    <color name="widget_dyn_hero_chip_text">#FFFFFF</color>
+    <color name="widget_dyn_secondary_chip_bg">#E5E3DC</color>
+    <color name="widget_dyn_secondary_chip_text">#2C313A</color>
+    <color name="widget_dyn_pill_bg">#DCE7FA</color>
+    <color name="widget_dyn_pill_text">#12448F</color>
+    <color name="widget_dyn_icon_btn_bg">#E5E3DC</color>
+    <color name="widget_dyn_chip_bg">#DCE7FA</color>
     <color name="widget_dyn_chip_text">#092A5E</color>
     <color name="widget_dyn_text_primary">#181A1F</color>
     <color name="widget_dyn_text_secondary">#535865</color>
     <color name="widget_dyn_text_muted">#6E7482</color>
     <color name="widget_dyn_accent">#1652A8</color>
-    <color name="widget_dyn_progress_track">#E1E6EF</color>
-    <color name="widget_dyn_icon_tint">#535865</color>
+    <color name="widget_dyn_progress_track">#E2E6EE</color>
+    <color name="widget_dyn_icon_tint">#3C424F</color>
 
     <!-- Lesson Type Stripe Colors (Light) -->
     <color name="lesson_lecture">#1652A8</color>

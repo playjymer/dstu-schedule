@@ -45,6 +45,17 @@ class DstuApiClient(
         dto.data.filter { it.id > 0 && it.name.isNotBlank() }
     }
 
+    suspend fun fetchTeachers(year: String): List<TeacherDto> = withContext(Dispatchers.IO) {
+        val url = "${BASE_URL}raspTeacherlist".toHttpUrl()
+            .newBuilder()
+            .addQueryParameter("year", year)
+            .build()
+            .toString()
+        val body = executeGet(url)
+        val dto = json.decodeFromString<TeacherListResponseDto>(body)
+        dto.data.filter { it.id > 0 && it.name.isNotBlank() }
+    }
+
     suspend fun fetchSchedule(
         groupId: Int,
         sdate: LocalDate? = null
@@ -60,11 +71,26 @@ class DstuApiClient(
         dto.data ?: throw IOException("Пустой ответ от сервера расписания ДГТУ")
     }
 
+    suspend fun fetchTeacherSchedule(
+        teacherId: Int,
+        sdate: LocalDate? = null
+    ): ScheduleDataDto = withContext(Dispatchers.IO) {
+        val builder = "${BASE_URL}Rasp".toHttpUrl()
+            .newBuilder()
+            .addQueryParameter("idTeacher", teacherId.toString())
+        if (sdate != null) {
+            builder.addQueryParameter("sdate", sdate.toString())
+        }
+        val body = executeGet(builder.build().toString())
+        val dto = json.decodeFromString<ScheduleResponseDto>(body)
+        dto.data ?: throw IOException("Пустой ответ от сервера расписания ДГТУ")
+    }
+
     private fun executeGet(url: String): String {
         val request = Request.Builder()
             .url(url)
             .header("Accept", "application/json")
-            .header("User-Agent", "DstuScheduleAndroid/1.0")
+            .header("User-Agent", "DstuScheduleAndroid/1.2")
             .get()
             .build()
 

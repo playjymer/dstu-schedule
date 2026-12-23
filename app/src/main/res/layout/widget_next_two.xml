@@ -15,24 +15,52 @@
         android:orientation="horizontal"
         android:paddingBottom="8dp">
 
+        <LinearLayout
+            android:id="@+id/w2_status_pill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_status_pill_shape"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="3dp">
+
+            <ImageView
+                android:id="@+id/w2_live_dot"
+                android:layout_width="6dp"
+                android:layout_height="6dp"
+                android:layout_marginEnd="6dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/widget_live_dot_shape"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/w2_header_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:text="Сейчас идёт"
+                android:textColor="@color/widget_pill_text"
+                android:textSize="11sp" />
+        </LinearLayout>
+
         <TextView
-            android:id="@+id/w2_header_status"
+            android:id="@+id/w2_spacer"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:fontFamily="sans-serif-medium"
-            android:fontFeatureSettings="tnum"
-            android:maxLines="1"
-            android:text="Сейчас идёт"
-            android:textColor="@color/widget_accent"
-            android:textSize="12sp" />
+            android:text="" />
 
         <TextView
             android:id="@+id/w2_group_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif"
+            android:fontFamily="sans-serif-medium"
             android:fontFeatureSettings="tnum"
             android:maxLines="1"
             android:paddingStart="8dp"
@@ -45,9 +73,9 @@
             android:id="@+id/w2_refresh_btn"
             android:layout_width="28dp"
             android:layout_height="28dp"
-            android:background="@android:color/transparent"
+            android:background="@drawable/widget_icon_btn_shape"
             android:contentDescription="@string/widget_refresh_cd"
-            android:padding="4dp"
+            android:padding="6dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_widget_refresh" />
     </LinearLayout>
@@ -64,7 +92,7 @@
 
         <ImageView
             android:id="@+id/w2_primary_stripe"
-            android:layout_width="3dp"
+            android:layout_width="4dp"
             android:layout_height="match_parent"
             android:importantForAccessibility="no"
             android:scaleType="fitXY"
@@ -100,7 +128,7 @@
                     android:id="@+id/w2_primary_room"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/widget_room_chip_shape"
+                    android:background="@drawable/widget_room_chip_hero_shape"
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
                     android:fontFeatureSettings="tnum"
@@ -110,7 +138,7 @@
                     android:paddingEnd="8dp"
                     android:paddingBottom="2dp"
                     android:text="8-322"
-                    android:textColor="@color/widget_chip_text"
+                    android:textColor="@color/widget_hero_chip_text"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -142,7 +170,7 @@
                 android:id="@+id/w2_primary_progress"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
-                android:layout_height="4dp"
+                android:layout_height="5dp"
                 android:layout_marginTop="6dp"
                 android:max="100"
                 android:progress="45"
@@ -151,23 +179,23 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Gap Divider Label -->
+    <!-- Quiet transition gap label -->
     <TextView
         android:id="@+id/w2_gap_label"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
-        android:fontFamily="sans-serif"
+        android:fontFamily="sans-serif-medium"
         android:fontFeatureSettings="tnum"
+        android:gravity="center"
         android:maxLines="1"
-        android:paddingStart="4dp"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp"
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp"
         android:text="Перерыв 10 мин"
         android:textColor="@color/widget_text_muted"
         android:textSize="11sp" />
 
-    <!-- Secondary Card -->
+    <!-- Secondary Card (quieter tonal surface + secondary chip) -->
     <LinearLayout
         android:id="@+id/w2_secondary_card"
         android:layout_width="match_parent"
@@ -179,7 +207,7 @@
 
         <ImageView
             android:id="@+id/w2_secondary_stripe"
-            android:layout_width="3dp"
+            android:layout_width="4dp"
             android:layout_height="match_parent"
             android:importantForAccessibility="no"
             android:scaleType="fitXY"
@@ -215,7 +243,7 @@
                     android:id="@+id/w2_secondary_room"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/widget_room_chip_shape"
+                    android:background="@drawable/widget_room_chip_secondary_shape"
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
                     android:fontFeatureSettings="tnum"
@@ -225,7 +253,7 @@
                     android:paddingEnd="8dp"
                     android:paddingBottom="2dp"
                     android:text="1-305"
-                    android:textColor="@color/widget_chip_text"
+                    android:textColor="@color/widget_secondary_chip_text"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -255,7 +283,6 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Single-class calm footer when no second lesson exists -->
     <TextView
         android:id="@+id/w2_only_one_hint"
         android:layout_width="match_parent"
@@ -268,7 +295,6 @@
         android:textSize="11sp"
         android:visibility="gone" />
 
-    <!-- Empty State -->
     <LinearLayout
         android:id="@+id/w2_empty_state"
         android:layout_width="match_parent"

@@ -11,6 +11,7 @@ import android.widget.RemoteViews
 import ru.dstu.schedule.DstuScheduleApp
 import ru.dstu.schedule.MainActivity
 import ru.dstu.schedule.R
+import ru.dstu.schedule.data.local.ScheduleOwnerKey
 import ru.dstu.schedule.data.local.UserPrefs
 import ru.dstu.schedule.domain.LessonSlot
 import ru.dstu.schedule.domain.LessonType
@@ -60,7 +61,7 @@ object WidgetUpdater {
 
         val prefs = app.container.preferences.getPrefs()
         val lessons = if (prefs.selectedGroupId != null) {
-            app.container.repository.getLessonsSync(prefs.selectedGroupId)
+            app.container.repository.getLessonsSync(ScheduleOwnerKey.group(prefs.selectedGroupId))
         } else {
             emptyList()
         }
@@ -113,6 +114,7 @@ object WidgetUpdater {
         )
 
         if (!prefs.hasSelectedGroup) {
+            views.setViewVisibility(R.id.w_live_dot, View.GONE)
             views.setTextViewText(R.id.w_header_status, context.getString(R.string.app_name))
             views.setTextViewText(R.id.w_group_name, "")
             views.setViewVisibility(R.id.w_content_card, View.GONE)
@@ -126,6 +128,7 @@ object WidgetUpdater {
         views.setTextViewText(R.id.w_group_name, prefs.selectedGroupName)
         val primary = snapshot.displayPrimary
         if (primary == null) {
+            views.setViewVisibility(R.id.w_live_dot, View.GONE)
             views.setTextViewText(R.id.w_header_status, "Нет занятий")
             views.setViewVisibility(R.id.w_content_card, View.GONE)
             views.setViewVisibility(R.id.w_footer_hint, View.GONE)
@@ -143,6 +146,7 @@ object WidgetUpdater {
         } else {
             snapshot.primaryStatusLabel
         }
+        views.setViewVisibility(R.id.w_live_dot, if (snapshot.isPrimaryOngoing) View.VISIBLE else View.GONE)
         views.setTextViewText(R.id.w_header_status, headerText)
         views.setViewVisibility(R.id.w_empty_state, View.GONE)
         views.setViewVisibility(R.id.w_content_card, View.VISIBLE)
@@ -192,6 +196,7 @@ object WidgetUpdater {
         )
 
         if (!prefs.hasSelectedGroup) {
+            views.setViewVisibility(R.id.w2_live_dot, View.GONE)
             views.setTextViewText(R.id.w2_header_status, context.getString(R.string.app_name))
             views.setTextViewText(R.id.w2_group_name, "")
             views.setViewVisibility(R.id.w2_primary_card, View.GONE)
@@ -207,6 +212,7 @@ object WidgetUpdater {
         views.setTextViewText(R.id.w2_group_name, prefs.selectedGroupName)
         val primary = snapshot.displayPrimary
         if (primary == null) {
+            views.setViewVisibility(R.id.w2_live_dot, View.GONE)
             views.setTextViewText(R.id.w2_header_status, "Нет занятий")
             views.setViewVisibility(R.id.w2_primary_card, View.GONE)
             views.setViewVisibility(R.id.w2_gap_label, View.GONE)
@@ -226,6 +232,7 @@ object WidgetUpdater {
         } else {
             snapshot.primaryStatusLabel
         }
+        views.setViewVisibility(R.id.w2_live_dot, if (snapshot.isPrimaryOngoing) View.VISIBLE else View.GONE)
         views.setTextViewText(R.id.w2_header_status, headerText)
         views.setViewVisibility(R.id.w2_empty_state, View.GONE)
         views.setViewVisibility(R.id.w2_primary_card, View.VISIBLE)
@@ -330,8 +337,6 @@ object WidgetUpdater {
         if (!prefs.hasSelectedGroup) {
             views.setViewVisibility(R.id.wsm_header_row, View.GONE)
             views.setViewVisibility(R.id.wsm_content_row, View.GONE)
-            views.setViewVisibility(R.id.wsm_progress, View.GONE)
-            views.setViewVisibility(R.id.wsm_type_label, View.GONE)
             views.setViewVisibility(R.id.wsm_empty_state, View.VISIBLE)
             views.setTextViewText(R.id.wsm_empty_title, context.getString(R.string.widget_no_group_title))
             views.setTextViewText(R.id.wsm_empty_subtitle, context.getString(R.string.widget_no_group_subtitle))
@@ -342,8 +347,6 @@ object WidgetUpdater {
         if (primary == null) {
             views.setViewVisibility(R.id.wsm_header_row, View.GONE)
             views.setViewVisibility(R.id.wsm_content_row, View.GONE)
-            views.setViewVisibility(R.id.wsm_progress, View.GONE)
-            views.setViewVisibility(R.id.wsm_type_label, View.GONE)
             views.setViewVisibility(R.id.wsm_empty_state, View.VISIBLE)
             views.setTextViewText(R.id.wsm_empty_title, context.getString(R.string.widget_no_classes_title))
             views.setTextViewText(
@@ -357,11 +360,13 @@ object WidgetUpdater {
         views.setViewVisibility(R.id.wsm_header_row, View.VISIBLE)
         views.setViewVisibility(R.id.wsm_content_row, View.VISIBLE)
 
+        views.setViewVisibility(R.id.wsm_live_dot, if (snapshot.isPrimaryOngoing) View.VISIBLE else View.GONE)
         views.setTextViewText(R.id.wsm_status, formatCompactStatus(snapshot))
         bindRoomChip(views, R.id.wsm_room, primary.primary.auditorium)
         views.setInt(R.id.wsm_stripe, "setColorFilter", context.getColor(lessonStripeColorRes(primary.primaryType)))
+        views.setTextViewText(R.id.wsm_time_start, primary.startTime)
+        views.setTextViewText(R.id.wsm_time_end, "– ${primary.endTime}")
         views.setTextViewText(R.id.wsm_subject, primary.primary.cleanSubject)
-        views.setTextViewText(R.id.wsm_time, "${primary.startTime} – ${primary.endTime}")
 
         if (snapshot.isPrimaryOngoing) {
             val pct = (snapshot.progressFraction * 100f).toInt().coerceIn(2, 100)
@@ -398,7 +403,6 @@ object WidgetUpdater {
 
         if (!prefs.hasSelectedGroup) {
             views.setViewVisibility(R.id.wst_slot1_row, View.GONE)
-            views.setViewVisibility(R.id.wst_divider, View.GONE)
             views.setViewVisibility(R.id.wst_slot2_row, View.GONE)
             views.setViewVisibility(R.id.wst_only_one_hint, View.GONE)
             views.setViewVisibility(R.id.wst_empty_state, View.VISIBLE)
@@ -410,7 +414,6 @@ object WidgetUpdater {
         val primary = snapshot.displayPrimary
         if (primary == null) {
             views.setViewVisibility(R.id.wst_slot1_row, View.GONE)
-            views.setViewVisibility(R.id.wst_divider, View.GONE)
             views.setViewVisibility(R.id.wst_slot2_row, View.GONE)
             views.setViewVisibility(R.id.wst_only_one_hint, View.GONE)
             views.setViewVisibility(R.id.wst_empty_state, View.VISIBLE)
@@ -434,7 +437,6 @@ object WidgetUpdater {
         val secondary = snapshot.displaySecondary
         if (secondary != null) {
             views.setViewVisibility(R.id.wst_only_one_hint, View.GONE)
-            views.setViewVisibility(R.id.wst_divider, View.VISIBLE)
             views.setViewVisibility(R.id.wst_slot2_row, View.VISIBLE)
 
             views.setInt(R.id.wst_stripe2, "setColorFilter", context.getColor(lessonStripeColorRes(secondary.primaryType)))
@@ -443,7 +445,6 @@ object WidgetUpdater {
             bindRoomChip(views, R.id.wst_room2, secondary.primary.auditorium)
             views.setTextViewText(R.id.wst_subject2, secondary.primary.cleanSubject)
         } else {
-            views.setViewVisibility(R.id.wst_divider, View.GONE)
             views.setViewVisibility(R.id.wst_slot2_row, View.GONE)
             views.setViewVisibility(R.id.wst_only_one_hint, View.VISIBLE)
         }

@@ -12,13 +12,17 @@ import kotlinx.coroutines.withContext
 import ru.dstu.schedule.data.local.AppDatabase
 import ru.dstu.schedule.data.local.GroupEntity
 import ru.dstu.schedule.data.local.LessonEntity
+import ru.dstu.schedule.data.local.ScheduleOwnerKey
+import ru.dstu.schedule.data.local.TeacherEntity
 import ru.dstu.schedule.data.local.UserPreferencesRepository
 import ru.dstu.schedule.data.local.UserPrefs
 import ru.dstu.schedule.data.remote.DstuApiClient
 import ru.dstu.schedule.data.remote.LessonDto
-import ru.dstu.schedule.data.remote.ScheduleDataDto
+import ru.dstu.schedule.data.remote.ScheduleInfoDto
 import ru.dstu.schedule.domain.LessonParser
+import ru.dstu.schedule.domain.ScheduleDiffEngine
 import ru.dstu.schedule.domain.ScheduleEngine
+import ru.dstu.schedule.notify.ScheduleNotifier
 import ru.dstu.schedule.widget.WidgetUpdater
 import ru.dstu.schedule.worker.SyncScheduleWorker
 import java.io.IOException
@@ -27,7 +31,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 sealed class SyncResult {
-    data class Success(val count: Int) : SyncResult()
+    data class Success(val count: Int, val changesCount: Int = 0) : SyncResult()
     data class Error(val message: String) : SyncResult()
     data object Skipped : SyncResult()
 }
@@ -41,6 +45,7 @@ class ScheduleRepository(
     private val dao = database.scheduleDao()
     private val scheduleMutex = Mutex()
     private val groupsMutex = Mutex()
+    private val teachersMutex = Mutex()
 
     private val _isSyncing = MutableStateFlow(false)
     val isSyncing: StateFlow<Boolean> = _isSyncing.asStateFlow()
@@ -49,11 +54,13 @@ class ScheduleRepository(
 
     fun observeAllGroups(): Flow<List<GroupEntity>> = dao.observeAllGroups()
 
-    fun observeLessonsForGroup(groupId: Int): Flow<List<LessonEntity>> =
-        dao.observeLessonsForGroup(groupId)
+    fun observeAllTeachers(): Flow<List<TeacherEntity>> = dao.observeAllTeachers()
 
-    suspend fun getLessonsSync(groupId: Int): List<LessonEntity> =
-        dao.getLessonsForGroupSync(groupId)
+    fun observeLessons(ownerKey: String): Flow<List<LessonEntity>> =
+        dao.observeLessons(ownerKey)
+
+    suspend fun getLessonsSync(ownerKey: String): List<LessonEntity> =
+        dao.getLessonsSync(ownerKey)
 
     suspend fun refreshGroups(force: Boolean = false): SyncResult = groupsMutex.withLock {
         withContext(Dispatchers.IO) {
@@ -61,7 +68,7 @@ class ScheduleRepository(
                 val prefs = preferences.getPrefs()
                 val now = System.currentTimeMillis()
                 val cachedCount = dao.getGroupCount()
-                if (!force && cachedCount > 0 && now - prefs.groupsLastSyncedAtMillis < GROUPS_TTL_MS) {
+                if (!force && cachedCount > 0 && now - prefs.groupsLastSyncedAtMillis < DIRECTORY_TTL_MS) {
                     return@withContext SyncResult.Skipped
                 }
 
@@ -94,6 +101,46 @@ class ScheduleRepository(
         }
     }
 
+    suspend fun refreshTeachers(force: Boolean = false): SyncResult = teachersMutex.withLock {
+        withContext(Dispatchers.IO) {
+            try {
+                val prefs = preferences.getPrefs()
+                val now = System.currentTimeMillis()
+                val cachedCount = dao.getTeacherCount()
+                if (!force && cachedCount > 0 && now - prefs.teachersLastSyncedAtMillis < DIRECTORY_TTL_MS) {
+                    return@withContext SyncResult.Skipped
+                }
+
+                val year = apiClient.resolveCurrentAcademicYear()
+                val remoteTeachers = apiClient.fetchTeachers(year)
+                if (remoteTeachers.isEmpty()) {
+                    throw IOException("Сервер ДГТУ вернул пустой список преподавателей")
+                }
+
+                val entities = remoteTeachers
+                    .distinctBy { it.id }
+                    .map { dto ->
+                        val cleanName = dto.name.trim()
+                        val dept = dto.department?.trim().orEmpty()
+                        TeacherEntity(
+                            id = dto.id,
+                            name = cleanName,
+                            department = dept,
+                            yearName = year,
+                            searchKey = "$cleanName $dept".lowercase()
+                        )
+                    }
+                    .sortedBy { it.name.lowercase() }
+
+                dao.replaceTeachers(entities)
+                preferences.markTeachersSynced(year, now)
+                SyncResult.Success(entities.size)
+            } catch (e: Exception) {
+                SyncResult.Error(friendlyError(e))
+            }
+        }
+    }
+
     suspend fun selectGroup(group: GroupEntity): SyncResult {
         preferences.saveSelectedGroup(group)
         val result = syncSelectedGroup(force = true)
@@ -116,15 +163,54 @@ class ScheduleRepository(
         WidgetUpdater.updateAllWidgets(context)
     }
 
+    suspend fun setNotificationsEnabled(enabled: Boolean) {
+        preferences.updateNotificationsEnabled(enabled)
+    }
+
+    suspend fun syncOtherGroup(groupId: Int): SyncResult = withContext(Dispatchers.IO) {
+        val ownerKey = ScheduleOwnerKey.group(groupId)
+        try {
+            val today = LocalDate.now(ScheduleEngine.MOSCOW_ZONE)
+            val (entities, _) = fetchAndMergeSchedule(ownerKey, today) { sdate ->
+                apiClient.fetchSchedule(groupId = groupId, sdate = sdate)
+            }
+            val existingCount = dao.getLessonCount(ownerKey)
+            if (entities.isNotEmpty() || existingCount == 0) {
+                dao.replaceLessons(ownerKey, entities)
+            }
+            SyncResult.Success(entities.size)
+        } catch (e: Exception) {
+            SyncResult.Error(friendlyError(e))
+        }
+    }
+
+    suspend fun syncTeacher(teacherId: Int): SyncResult = withContext(Dispatchers.IO) {
+        val ownerKey = ScheduleOwnerKey.teacher(teacherId)
+        try {
+            val today = LocalDate.now(ScheduleEngine.MOSCOW_ZONE)
+            val (entities, _) = fetchAndMergeSchedule(ownerKey, today) { sdate ->
+                apiClient.fetchTeacherSchedule(teacherId = teacherId, sdate = sdate)
+            }
+            val existingCount = dao.getLessonCount(ownerKey)
+            if (entities.isNotEmpty() || existingCount == 0) {
+                dao.replaceLessons(ownerKey, entities)
+            }
+            SyncResult.Success(entities.size)
+        } catch (e: Exception) {
+            SyncResult.Error(friendlyError(e))
+        }
+    }
+
     suspend fun syncSelectedGroup(force: Boolean = false): SyncResult = scheduleMutex.withLock {
         withContext(Dispatchers.IO) {
             val prefs = preferences.getPrefs()
             val groupId = prefs.selectedGroupId ?: return@withContext SyncResult.Skipped
+            val ownerKey = ScheduleOwnerKey.group(groupId)
             val now = System.currentTimeMillis()
 
             if (!force &&
                 !prefs.pendingSync &&
-                dao.getLessonCountForGroup(groupId) > 0 &&
+                dao.getLessonCount(ownerKey) > 0 &&
                 now - prefs.lastSyncedAtMillis < SCHEDULE_TTL_MS
             ) {
                 return@withContext SyncResult.Skipped
@@ -133,38 +219,32 @@ class ScheduleRepository(
             _isSyncing.value = true
             try {
                 val today = LocalDate.now(ScheduleEngine.MOSCOW_ZONE)
-                val fullData = apiClient.fetchSchedule(groupId = groupId, sdate = null)
-                val mergedMap = LinkedHashMap<String, LessonEntity>()
+                val previousLessons = dao.getLessonsSync(ownerKey)
 
-                mapLessons(groupId, fullData.rasp).forEach { mergedMap[it.uniqueKey] = it }
-
-                // Fallback/merge if full endpoint returns nothing or only past dates.
-                val latestDate = mergedMap.values.maxOfOrNull { it.dateIso }?.let {
-                    runCatching { LocalDate.parse(it) }.getOrNull()
+                val (entities, effectiveInfo) = fetchAndMergeSchedule(ownerKey, today) { sdate ->
+                    apiClient.fetchSchedule(groupId = groupId, sdate = sdate)
                 }
-                var effectiveInfo = fullData.info
-                if (mergedMap.isEmpty() || (latestDate != null && latestDate.isBefore(today))) {
-                    val week1 = runCatching { apiClient.fetchSchedule(groupId, today) }.getOrNull()
-                    if (week1 != null) {
-                        mapLessons(groupId, week1.rasp).forEach { mergedMap[it.uniqueKey] = it }
-                        if (effectiveInfo == null || effectiveInfo.curWeekNumber == null) {
-                            effectiveInfo = week1.info
-                        }
-                    }
-                    val week2 = runCatching { apiClient.fetchSchedule(groupId, today.plusDays(7)) }.getOrNull()
-                    if (week2 != null) {
-                        mapLessons(groupId, week2.rasp).forEach { mergedMap[it.uniqueKey] = it }
-                    }
-                }
-
-                val entities = mergedMap.values.sortedWith(
-                    compareBy<LessonEntity>({ it.startEpochMillis }, { it.subgroup }, { it.lessonNumber })
-                )
 
                 // Guard: do not wipe valid cached data if server unexpectedly responds empty while we already had data.
-                val existingCount = dao.getLessonCountForGroup(groupId)
-                if (entities.isNotEmpty() || existingCount == 0) {
-                    dao.replaceLessonsForGroup(groupId, entities)
+                var changesCount = 0
+                if (entities.isNotEmpty() || previousLessons.isEmpty()) {
+                    if (prefs.notificationsEnabled &&
+                        prefs.lastSyncedAtMillis > 0L &&
+                        previousLessons.isNotEmpty() &&
+                        entities.isNotEmpty()
+                    ) {
+                        val changes = ScheduleDiffEngine.diff(
+                            oldLessons = previousLessons,
+                            newLessons = entities,
+                            subgroupFilter = prefs.subgroupFilter,
+                            today = today
+                        )
+                        changesCount = changes.size
+                        if (changes.isNotEmpty()) {
+                            ScheduleNotifier.notifyChanges(context, prefs.selectedGroupName, changes)
+                        }
+                    }
+                    dao.replaceLessons(ownerKey, entities)
                 }
 
                 val weekTypeName = resolveWeekTypeName(effectiveInfo)
@@ -177,7 +257,7 @@ class ScheduleRepository(
                 )
 
                 WidgetUpdater.updateAllWidgets(context)
-                SyncResult.Success(entities.size)
+                SyncResult.Success(entities.size, changesCount)
             } catch (e: Exception) {
                 val msg = friendlyError(e)
                 preferences.markSyncFailed(msg)
@@ -190,13 +270,46 @@ class ScheduleRepository(
         }
     }
 
-    private fun resolveWeekTypeName(info: ru.dstu.schedule.data.remote.ScheduleInfoDto?): String {
+    private suspend fun fetchAndMergeSchedule(
+        ownerKey: String,
+        today: LocalDate,
+        fetcher: suspend (LocalDate?) -> ru.dstu.schedule.data.remote.ScheduleDataDto
+    ): Pair<List<LessonEntity>, ScheduleInfoDto?> {
+        val fullData = fetcher(null)
+        val mergedMap = LinkedHashMap<String, LessonEntity>()
+        mapLessons(ownerKey, fullData.rasp).forEach { mergedMap[it.uniqueKey] = it }
+
+        val latestDate = mergedMap.values.maxOfOrNull { it.dateIso }?.let {
+            runCatching { LocalDate.parse(it) }.getOrNull()
+        }
+        var effectiveInfo = fullData.info
+        if (mergedMap.isEmpty() || (latestDate != null && latestDate.isBefore(today))) {
+            val week1 = runCatching { fetcher(today) }.getOrNull()
+            if (week1 != null) {
+                mapLessons(ownerKey, week1.rasp).forEach { mergedMap[it.uniqueKey] = it }
+                if (effectiveInfo == null || effectiveInfo.curWeekNumber == null) {
+                    effectiveInfo = week1.info
+                }
+            }
+            val week2 = runCatching { fetcher(today.plusDays(7)) }.getOrNull()
+            if (week2 != null) {
+                mapLessons(ownerKey, week2.rasp).forEach { mergedMap[it.uniqueKey] = it }
+            }
+        }
+
+        val sorted = mergedMap.values.sortedWith(
+            compareBy<LessonEntity>({ it.startEpochMillis }, { it.subgroup }, { it.lessonNumber }, { it.groupName })
+        )
+        return sorted to effectiveInfo
+    }
+
+    private fun resolveWeekTypeName(info: ScheduleInfoDto?): String {
         if (info == null) return ""
         val num = info.curNumNed ?: return ""
         return info.typesWeek.firstOrNull { it.typeWeekId == num }?.name.orEmpty()
     }
 
-    private fun mapLessons(groupId: Int, dtos: List<LessonDto>): List<LessonEntity> {
+    private fun mapLessons(ownerKey: String, dtos: List<LessonDto>): List<LessonEntity> {
         return dtos.mapNotNull { dto ->
             val startLdt = parseLocalDateTime(dto.startDateTime) ?: return@mapNotNull null
             val endLdt = parseLocalDateTime(dto.endDateTime) ?: startLdt.plusMinutes(95)
@@ -207,12 +320,16 @@ class ScheduleRepository(
             val startTime = dto.startTime.ifBlank { formatHm(startLdt) }
             val endTime = dto.endTime.ifBlank { formatHm(endLdt) }
             val parsed = LessonParser.parse(dto.discipline, dto.colorHex)
-            val key = "${groupId}_${dto.code}_${startLdt}_${dto.subgroup}"
+            val groupLabel = dto.groupName?.trim().orEmpty()
+            val key = "${ownerKey}_${dto.code}_${startLdt}_${dto.subgroup}_$groupLabel"
 
             LessonEntity(
                 uniqueKey = key,
                 code = dto.code,
-                groupId = groupId,
+                ownerKey = ownerKey,
+                groupName = groupLabel,
+                teacherId = dto.teacherId,
+                teacherPosition = dto.teacherPosition?.trim().orEmpty(),
                 dateIso = dateIso,
                 startIso = dto.startDateTime.ifBlank { startLdt.toString() },
                 endIso = dto.endDateTime.ifBlank { endLdt.toString() },
@@ -255,6 +372,6 @@ class ScheduleRepository(
 
     companion object {
         const val SCHEDULE_TTL_MS = 30 * 60 * 1000L // 30 min
-        const val GROUPS_TTL_MS = 7L * 24 * 60 * 60 * 1000L // 7 days
+        const val DIRECTORY_TTL_MS = 7L * 24 * 60 * 60 * 1000L // 7 days
     }
 }

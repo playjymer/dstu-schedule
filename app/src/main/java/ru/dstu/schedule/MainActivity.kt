@@ -2,19 +2,21 @@ package ru.dstu.schedule
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +39,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.dstu.schedule.ui.MainUiState
 import ru.dstu.schedule.ui.MainViewModel
+import ru.dstu.schedule.ui.screens.ExploreScheduleScreen
+import ru.dstu.schedule.ui.screens.ExploreScreen
 import ru.dstu.schedule.ui.screens.GroupPickerScreen
 import ru.dstu.schedule.ui.screens.HomeScreen
 import ru.dstu.schedule.ui.screens.ScheduleScreen
@@ -70,6 +74,7 @@ private enum class AppTab(
 ) {
     HOME("Главная", Icons.Rounded.Schedule, Icons.Outlined.Schedule),
     SCHEDULE("Расписание", Icons.Rounded.CalendarMonth, Icons.Outlined.CalendarMonth),
+    EXPLORE("Поиск", Icons.Rounded.Search, Icons.Outlined.Search),
     WIDGETS("Виджеты", Icons.Rounded.Widgets, Icons.Outlined.Widgets)
 }
 
@@ -95,6 +100,9 @@ private fun DstuScheduleRoot(
 
     val mustPickGroup = !state.prefs.hasSelectedGroup
     if (mustPickGroup || showGroupPicker) {
+        if (!mustPickGroup) {
+            BackHandler { showGroupPicker = false }
+        }
         GroupPickerScreen(
             state = state,
             canNavigateBack = !mustPickGroup,
@@ -108,6 +116,31 @@ private fun DstuScheduleRoot(
                 }
             },
             onRetryLoadGroups = { viewModel.refreshGroups(force = true) }
+        )
+        return
+    }
+
+    val inspected = state.inspectedTarget
+    if (inspected != null) {
+        BackHandler { viewModel.closeInspectedSchedule() }
+        ExploreScheduleScreen(
+            target = inspected,
+            state = state,
+            onBack = viewModel::closeInspectedSchedule,
+            onRefresh = viewModel::refreshInspectedSchedule,
+            onSelectDate = viewModel::selectInspectedDate,
+            onPrevWeek = { viewModel.shiftInspectedWeek(-1) },
+            onNextWeek = { viewModel.shiftInspectedWeek(1) },
+            onJumpToToday = viewModel::jumpInspectedToToday,
+            onMakePrimaryGroup = { group ->
+                viewModel.selectGroup(group) {
+                    viewModel.closeInspectedSchedule()
+                    selectedTab = AppTab.HOME
+                }
+            },
+            onTeacherClick = { teacherId, teacherName ->
+                viewModel.openTeacherSchedule(teacherId, teacherName)
+            }
         )
         return
     }
@@ -158,14 +191,28 @@ private fun DstuScheduleRoot(
                 AppTab.HOME -> HomeScreen(
                     state = state,
                     onOpenGroupPicker = { showGroupPicker = true },
-                    onRefresh = viewModel::refreshScheduleNow
+                    onRefresh = viewModel::refreshScheduleNow,
+                    onTeacherClick = { id, name -> viewModel.openTeacherSchedule(id, name) }
                 )
                 AppTab.SCHEDULE -> ScheduleScreen(
                     state = state,
                     onSelectDate = viewModel::selectDate,
                     onPrevWeek = { viewModel.shiftWeek(-1) },
                     onNextWeek = { viewModel.shiftWeek(1) },
-                    onJumpToToday = viewModel::jumpToToday
+                    onJumpToToday = viewModel::jumpToToday,
+                    onRefresh = viewModel::refreshScheduleNow,
+                    onTeacherClick = { id, name -> viewModel.openTeacherSchedule(id, name) }
+                )
+                AppTab.EXPLORE -> ExploreScreen(
+                    state = state,
+                    onModeChange = viewModel::setExploreMode,
+                    onQueryChange = viewModel::updateExploreQuery,
+                    onCourseFilterChange = viewModel::setExploreCourseFilter,
+                    onTeacherClick = { teacher ->
+                        viewModel.openTeacherSchedule(teacher.id, teacher.name, teacher.department)
+                    },
+                    onGroupClick = { group -> viewModel.openOtherGroupSchedule(group) },
+                    onRefreshDirectories = viewModel::refreshExploreDirectory
                 )
                 AppTab.WIDGETS -> WidgetsAndSettingsScreen(
                     state = state,
@@ -173,6 +220,7 @@ private fun DstuScheduleRoot(
                     onSubgroupChange = viewModel::setSubgroupFilter,
                     onShowNextDuringCurrentChange = viewModel::setShowNextDuringCurrent,
                     onUseDynamicColorsChange = viewModel::setUseDynamicColors,
+                    onNotificationsEnabledChange = viewModel::setNotificationsEnabled,
                     onRefreshNow = viewModel::refreshScheduleNow,
                     onShowMessage = viewModel::showMessage
                 )

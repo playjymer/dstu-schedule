@@ -1,8 +1,11 @@
 package ru.dstu.schedule.ui.screens
 
+import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import ru.dstu.schedule.domain.ScheduleEngine
+import ru.dstu.schedule.notify.ScheduleNotifier
 import ru.dstu.schedule.ui.MainUiState
 import ru.dstu.schedule.ui.components.NextClassWidgetPreview
 import ru.dstu.schedule.ui.components.NextTwoClassesWidgetPreview
@@ -58,10 +62,34 @@ fun WidgetsAndSettingsScreen(
     onSubgroupChange: (Int) -> Unit,
     onShowNextDuringCurrentChange: (Boolean) -> Unit,
     onUseDynamicColorsChange: (Boolean) -> Unit,
+    onNotificationsEnabledChange: (Boolean) -> Unit,
     onRefreshNow: () -> Unit,
     onShowMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        onNotificationsEnabledChange(granted)
+        if (!granted) {
+            onShowMessage("Разрешите уведомления в настройках системы, чтобы получать оповещения о заменах")
+        }
+    }
+
+    fun toggleNotifications(newEnabled: Boolean) {
+        if (!newEnabled) {
+            onNotificationsEnabledChange(false)
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !ScheduleNotifier.hasNotificationPermission(context)
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            onNotificationsEnabledChange(true)
+        }
+    }
 
     fun pinWidget(providerClass: Class<*>) {
         val manager = AppWidgetManager.getInstance(context)
@@ -404,6 +432,42 @@ fun WidgetsAndSettingsScreen(
                             Switch(
                                 checked = state.prefs.showNextDuringCurrent,
                                 onCheckedChange = onShowNextDuringCurrentChange
+                            )
+                        }
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                        )
+
+                        // Schedule change notifications toggle
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { toggleNotifications(!state.prefs.notificationsEnabled) }
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 12.dp)
+                            ) {
+                                Text(
+                                    text = "Уведомления об изменениях",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "Замены, отмены, новые пары и смена аудитории при обновлении",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = state.prefs.notificationsEnabled,
+                                onCheckedChange = ::toggleNotifications
                             )
                         }
 

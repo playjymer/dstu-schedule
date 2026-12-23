@@ -26,8 +26,9 @@ class SyncScheduleWorker(
         val app = applicationContext as? DstuScheduleApp ?: return Result.failure()
         val repository = app.container.repository
 
-        // Periodically refresh groups directory too if stale.
+        // Periodically refresh directories too if stale.
         repository.refreshGroups(force = false)
+        repository.refreshTeachers(force = false)
 
         return when (repository.syncSelectedGroup(force = true)) {
             is SyncResult.Success, SyncResult.Skipped -> {
@@ -51,7 +52,7 @@ class SyncScheduleWorker(
 
         fun schedulePeriodic(context: Context) {
             val request = PeriodicWorkRequestBuilder<SyncScheduleWorker>(
-                3, TimeUnit.HOURS,
+                2, TimeUnit.HOURS,
                 30, TimeUnit.MINUTES
             )
                 .setConstraints(connectedConstraints)

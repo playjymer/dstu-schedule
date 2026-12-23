@@ -4,6 +4,13 @@
     <color name="widget_dyn_border">@android:color/system_neutral2_700</color>
     <color name="widget_dyn_card_primary">@android:color/system_neutral1_800</color>
     <color name="widget_dyn_card_secondary">@android:color/system_neutral2_800</color>
+    <color name="widget_dyn_hero_chip_bg">@android:color/system_accent1_200</color>
+    <color name="widget_dyn_hero_chip_text">@android:color/system_accent1_900</color>
+    <color name="widget_dyn_secondary_chip_bg">@android:color/system_neutral2_700</color>
+    <color name="widget_dyn_secondary_chip_text">@android:color/system_neutral1_100</color>
+    <color name="widget_dyn_pill_bg">@android:color/system_accent1_700</color>
+    <color name="widget_dyn_pill_text">@android:color/system_accent1_100</color>
+    <color name="widget_dyn_icon_btn_bg">@android:color/system_neutral1_800</color>
     <color name="widget_dyn_chip_bg">@android:color/system_accent1_700</color>
     <color name="widget_dyn_chip_text">@android:color/system_accent1_100</color>
     <color name="widget_dyn_text_primary">@android:color/system_neutral1_50</color>
@@ -11,5 +18,5 @@
     <color name="widget_dyn_text_muted">@android:color/system_neutral2_300</color>
     <color name="widget_dyn_accent">@android:color/system_accent1_200</color>
     <color name="widget_dyn_progress_track">@android:color/system_neutral2_700</color>
-    <color name="widget_dyn_icon_tint">@android:color/system_neutral2_200</color>
+    <color name="widget_dyn_icon_tint">@android:color/system_neutral1_100</color>
 </resources>

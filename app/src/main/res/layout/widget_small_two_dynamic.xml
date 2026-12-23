@@ -12,8 +12,10 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:background="@drawable/widget_card_primary_shape_dynamic"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:padding="8dp">
 
         <ImageView
             android:id="@+id/wst_stripe1"
@@ -53,7 +55,7 @@
                     android:id="@+id/wst_room1"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/widget_room_chip_compact_shape_dynamic"
+                    android:background="@drawable/widget_room_chip_compact_hero_shape_dynamic"
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
                     android:fontFeatureSettings="tnum"
@@ -63,7 +65,7 @@
                     android:paddingEnd="6dp"
                     android:paddingBottom="1dp"
                     android:text="8-322"
-                    android:textColor="@color/widget_dyn_chip_text"
+                    android:textColor="@color/widget_dyn_hero_chip_text"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -81,22 +83,16 @@
         </LinearLayout>
     </LinearLayout>
 
-    <ImageView
-        android:id="@+id/wst_divider"
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="6dp"
-        android:background="@color/widget_dyn_border"
-        android:importantForAccessibility="no" />
-
     <LinearLayout
         android:id="@+id/wst_slot2_row"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginTop="6dp"
         android:layout_weight="1"
+        android:background="@drawable/widget_card_secondary_shape_dynamic"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:padding="8dp">
 
         <ImageView
             android:id="@+id/wst_stripe2"
@@ -146,7 +142,7 @@
                     android:paddingEnd="6dp"
                     android:paddingBottom="1dp"
                     android:text="1-305"
-                    android:textColor="@color/widget_dyn_chip_text"
+                    android:textColor="@color/widget_dyn_secondary_chip_text"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -169,6 +165,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:fontFamily="sans-serif"
+        android:paddingStart="4dp"
         android:paddingTop="6dp"
         android:text="Далее пар нет"
         android:textColor="@color/widget_dyn_text_muted"
@@ -180,8 +177,10 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:background="@drawable/widget_card_primary_shape_dynamic"
         android:gravity="center_vertical"
         android:orientation="vertical"
+        android:padding="12dp"
         android:visibility="gone">
 
         <TextView

@@ -8,12 +8,12 @@
     android:orientation="horizontal"
     android:paddingStart="12dp"
     android:paddingTop="8dp"
-    android:paddingEnd="8dp"
+    android:paddingEnd="10dp"
     android:paddingBottom="8dp">
 
     <ImageView
         android:id="@+id/ws_stripe"
-        android:layout_width="3dp"
+        android:layout_width="4dp"
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
         android:scaleType="fitXY"
@@ -43,7 +43,7 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingTop="2dp">
+            android:paddingTop="3dp">
 
             <TextView
                 android:id="@+id/ws_time"
@@ -59,17 +59,21 @@
 
             <TextView
                 android:id="@+id/ws_status"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/widget_status_pill_shape_dynamic"
                 android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:fontFeatureSettings="tnum"
                 android:maxLines="1"
-                android:paddingStart="8dp"
-                android:text="Через 18 мин"
-                android:textColor="@color/widget_dyn_accent"
-                android:textSize="11sp" />
+                android:paddingStart="6dp"
+                android:paddingTop="1dp"
+                android:paddingEnd="6dp"
+                android:paddingBottom="1dp"
+                android:text="18 мин"
+                android:textColor="@color/widget_dyn_pill_text"
+                android:textSize="10sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -77,7 +81,7 @@
         android:id="@+id/ws_room"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/widget_room_chip_shape_dynamic"
+        android:background="@drawable/widget_room_chip_hero_shape_dynamic"
         android:ellipsize="end"
         android:fontFamily="sans-serif-medium"
         android:fontFeatureSettings="tnum"
@@ -87,17 +91,17 @@
         android:paddingEnd="8dp"
         android:paddingBottom="3dp"
         android:text="8-322"
-        android:textColor="@color/widget_dyn_chip_text"
+        android:textColor="@color/widget_dyn_hero_chip_text"
         android:textSize="11sp" />
 
     <ImageButton
         android:id="@+id/ws_refresh_btn"
         android:layout_width="28dp"
         android:layout_height="28dp"
-        android:layout_marginStart="4dp"
-        android:background="@android:color/transparent"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/widget_icon_btn_shape_dynamic"
         android:contentDescription="@string/widget_refresh_cd"
-        android:padding="5dp"
+        android:padding="6dp"
         android:scaleType="centerInside"
         android:src="@drawable/ic_widget_refresh_dynamic" />
 </LinearLayout>

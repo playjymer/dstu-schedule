@@ -45,7 +45,8 @@ import java.time.LocalDate
 fun HomeScreen(
     state: MainUiState,
     onOpenGroupPicker: () -> Unit,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    onTeacherClick: (teacherId: Int, teacherName: String) -> Unit
 ) {
     val today = Instant.ofEpochMilli(state.nowMillis).atZone(ScheduleEngine.MOSCOW_ZONE).toLocalDate()
     val weekSubtitle = buildWeekSubtitle(state.prefs.curWeekNumber, state.prefs.curWeekTypeName)
@@ -153,7 +154,8 @@ fun HomeScreen(
                             statusLabel = state.snapshot.primaryStatusLabel,
                             detailLabel = state.snapshot.primaryDetailLabel,
                             isOngoing = state.snapshot.isPrimaryOngoing,
-                            progressFraction = state.snapshot.progressFraction
+                            progressFraction = state.snapshot.progressFraction,
+                            onTeacherClick = onTeacherClick
                         )
                     }
 
@@ -179,7 +181,11 @@ fun HomeScreen(
                                 GapDividerRow(label = gapLabel)
                             }
                             item(key = "slot_${slot.startEpochMillis}_${slot.endEpochMillis}") {
-                                LessonCard(slot = slot, isHero = false)
+                                LessonCard(
+                                    slot = slot,
+                                    isHero = false,
+                                    onTeacherClick = onTeacherClick
+                                )
                             }
                             previous = slot
                         }

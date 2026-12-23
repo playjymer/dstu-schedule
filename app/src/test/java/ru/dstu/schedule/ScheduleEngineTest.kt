@@ -6,8 +6,10 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import ru.dstu.schedule.data.local.LessonEntity
+import ru.dstu.schedule.data.local.ScheduleOwnerKey
 import ru.dstu.schedule.domain.LessonType
 import ru.dstu.schedule.domain.ScheduleEngine
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 class ScheduleEngineTest {
@@ -23,14 +25,19 @@ class ScheduleEngineTest {
         subgroup: Int = 0,
         number: Int = 1,
         type: LessonType = LessonType.LECTURE,
-        aud: String = "1-305"
+        aud: String = "1-305",
+        groupName: String = "ВИС11",
+        ownerKey: String = ScheduleOwnerKey.group(73335)
     ): LessonEntity {
         val startLdt = LocalDateTime.parse("${date}T$start:00")
         val endLdt = LocalDateTime.parse("${date}T$end:00")
         return LessonEntity(
-            uniqueKey = "${code}_${date}_${start}_$subgroup",
+            uniqueKey = "${ownerKey}_${code}_${date}_${start}_${subgroup}_$groupName",
             code = code,
-            groupId = 73335,
+            ownerKey = ownerKey,
+            groupName = groupName,
+            teacherId = 237,
+            teacherPosition = "Доц.",
             dateIso = date,
             startIso = startLdt.toString(),
             endIso = endLdt.toString(),
@@ -145,6 +152,25 @@ class ScheduleEngineTest {
         assertEquals("Завтра", snap.primaryStatusLabel)
         assertEquals("Физика", snap.displayPrimary?.primary?.cleanSubject)
         assertEquals("Перерыв 10 мин", snap.gapBetweenLabel)
+    }
+
+    @Test
+    fun computesTeacherWorkloadStats() {
+        val teacherKey = ScheduleOwnerKey.teacher(237)
+        val items = listOf(
+            // Same stream (same date+time, 2 groups) counts as 1 pair slot
+            lesson(1, "2026-12-23", "10:15", "11:50", "История России", groupName = "ВИС11", ownerKey = teacherKey),
+            lesson(2, "2026-12-23", "10:15", "11:50", "История России", groupName = "ВИС12", ownerKey = teacherKey),
+            lesson(3, "2026-12-23", "12:00", "13:35", "История России", groupName = "ВИС13", ownerKey = teacherKey),
+            lesson(4, "2026-12-25", "08:30", "10:05", "Культурология", groupName = "ГЗТ31", ownerKey = teacherKey),
+            lesson(5, "2026-12-30", "10:15", "11:50", "История России", groupName = "ВИС11", ownerKey = teacherKey)
+        )
+
+        val summary = ScheduleEngine.computeTeacherWorkload(items, LocalDate.parse("2026-12-23"))
+        assertEquals(2, summary.todayPairs)
+        assertEquals(3, summary.weekPairs)
+        assertEquals(4, summary.uniqueGroupsCount)
+        assertEquals(4, summary.totalSemesterPairs)
     }
 
     @Test

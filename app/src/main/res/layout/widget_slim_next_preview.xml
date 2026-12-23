@@ -7,11 +7,11 @@
     android:orientation="horizontal"
     android:paddingStart="12dp"
     android:paddingTop="8dp"
-    android:paddingEnd="8dp"
+    android:paddingEnd="10dp"
     android:paddingBottom="8dp">
 
     <ImageView
-        android:layout_width="3dp"
+        android:layout_width="4dp"
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
         android:scaleType="fitXY"
@@ -38,8 +38,9 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingTop="2dp">
+            android:paddingTop="3dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -51,22 +52,26 @@
                 android:textSize="11sp" />
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/widget_status_pill_shape"
                 android:fontFamily="sans-serif-medium"
                 android:fontFeatureSettings="tnum"
-                android:paddingStart="8dp"
+                android:paddingStart="6dp"
+                android:paddingTop="1dp"
+                android:paddingEnd="6dp"
+                android:paddingBottom="1dp"
                 android:text="Через 18 мин"
-                android:textColor="@color/widget_accent"
-                android:textSize="11sp" />
+                android:textColor="@color/widget_pill_text"
+                android:textSize="10sp" />
         </LinearLayout>
     </LinearLayout>
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/widget_room_chip_shape"
+        android:background="@drawable/widget_room_chip_hero_shape"
         android:fontFamily="sans-serif-medium"
         android:fontFeatureSettings="tnum"
         android:paddingStart="8dp"
@@ -74,13 +79,15 @@
         android:paddingEnd="8dp"
         android:paddingBottom="3dp"
         android:text="8-322"
-        android:textColor="@color/widget_chip_text"
+        android:textColor="@color/widget_hero_chip_text"
         android:textSize="11sp" />
 
     <ImageView
-        android:layout_width="20dp"
-        android:layout_height="20dp"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
         android:layout_marginStart="6dp"
+        android:background="@drawable/widget_icon_btn_shape"
         android:importantForAccessibility="no"
+        android:padding="6dp"
         android:src="@drawable/ic_widget_refresh" />
 </LinearLayout>

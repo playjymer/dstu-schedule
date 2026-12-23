@@ -2,6 +2,7 @@ package ru.dstu.schedule.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,7 +37,9 @@ fun LessonCard(
     statusLabel: String = "",
     detailLabel: String = "",
     isOngoing: Boolean = false,
-    progressFraction: Float = 0f
+    progressFraction: Float = 0f,
+    showGroupInsteadOfTeacher: Boolean = false,
+    onTeacherClick: ((teacherId: Int, teacherName: String) -> Unit)? = null
 ) {
     val lessonPalette = LocalLessonTypePalette.current
     val stripeColor = lessonPalette.colorFor(slot.primaryType)
@@ -50,6 +53,16 @@ fun LessonCard(
     } else {
         null
     }
+
+    val mergedGroups = if (showGroupInsteadOfTeacher) {
+        slot.allLessons.map { it.groupName.trim() }.filter { it.isNotEmpty() }.distinct().joinToString(", ")
+    } else {
+        ""
+    }
+    val canClickTeacher = !showGroupInsteadOfTeacher &&
+        onTeacherClick != null &&
+        slot.primary.teacherId > 0 &&
+        slot.primary.teacherShort.isNotBlank()
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -94,7 +107,7 @@ fun LessonCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .width(3.dp)
+                        .width(4.dp)
                         .fillMaxHeight()
                         .clip(RoundedCornerShape(2.dp))
                         .background(stripeColor)
@@ -131,7 +144,7 @@ fun LessonCard(
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
                                 color = if (isHero) {
-                                    MaterialTheme.colorScheme.primaryContainer
+                                    MaterialTheme.colorScheme.primary
                                 } else {
                                     MaterialTheme.colorScheme.secondaryContainer
                                 }
@@ -140,7 +153,7 @@ fun LessonCard(
                                     text = slot.primary.auditorium,
                                     style = MaterialTheme.typography.labelMedium,
                                     color = if (isHero) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                        MaterialTheme.colorScheme.onPrimary
                                     } else {
                                         MaterialTheme.colorScheme.onSecondaryContainer
                                     },
@@ -168,28 +181,59 @@ fun LessonCard(
 
                     Spacer(modifier = Modifier.height(4.dp))
 
-                    val metaParts = buildList {
-                        add(slot.primaryType.displayName)
-                        if (slot.primary.teacherShort.isNotBlank()) {
-                            add(slot.primary.teacherShort)
-                        }
-                        if (slot.primary.subgroup > 0) {
-                            add("${slot.primary.subgroup} подгруппа")
-                        }
-                    }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(
-                            text = metaParts.joinToString(", "),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
+                        val baseType = buildList {
+                            add(slot.primaryType.displayName)
+                            if (showGroupInsteadOfTeacher && mergedGroups.isNotBlank()) {
+                                add(mergedGroups)
+                            } else if (!showGroupInsteadOfTeacher && !canClickTeacher && slot.primary.teacherShort.isNotBlank()) {
+                                add(slot.primary.teacherShort)
+                            }
+                            if (slot.primary.subgroup > 0) {
+                                add("${slot.primary.subgroup} п/г")
+                            }
+                        }.joinToString(", ")
+
+                        if (canClickTeacher) {
+                            Row(
+                                modifier = Modifier.weight(1f, fill = false),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "${slot.primaryType.displayName}, ",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = slot.primary.teacherShort,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .clickable {
+                                            val displayName = slot.primary.teacherFull.ifBlank { slot.primary.teacherShort }
+                                            onTeacherClick?.invoke(slot.primary.teacherId, displayName)
+                                        }
+                                        .padding(horizontal = 2.dp, vertical = 1.dp)
+                                )
+                            }
+                        } else {
+                            Text(
+                                text = baseType,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                        }
+
                         if (slot.primary.isReplacement) {
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
@@ -205,7 +249,7 @@ fun LessonCard(
                         }
                     }
 
-                    if (slot.parallel.isNotEmpty()) {
+                    if (!showGroupInsteadOfTeacher && slot.parallel.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(8.dp))
                         HorizontalDivider(
                             thickness = 1.dp,
