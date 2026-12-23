@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ДГТУ Расписание</string>
+    <string name="widget_next_class_label">Следующая пара</string>
+    <string name="widget_next_class_description">Ближайшая или текущая пара группы ДГТУ с таймером и аудиторией</string>
+    <string name="widget_next_two_label">Следующие две пары</string>
+    <string name="widget_next_two_description">Две ближайшие пары вашей группы ДГТУ и перерыв между ними</string>
+    <string name="widget_slim_next_label">Следующая пара (4×1)</string>
+    <string name="widget_slim_next_description">Компактная строка с ближайшей парой, временем и аудиторией</string>
+    <string name="widget_small_next_label">Следующая пара (2×2)</string>
+    <string name="widget_small_next_description">Небольшая квадратная плитка с текущей или следующей парой</string>
+    <string name="widget_small_two_label">Две пары (2×2)</string>
+    <string name="widget_small_two_description">Компактная плитка с двумя ближайшими парами и аудиториями</string>
+    <string name="widget_refresh_cd">Обновить расписание</string>
+    <string name="widget_no_group_title">Выберите группу</string>
+    <string name="widget_no_group_subtitle">Нажмите, чтобы указать учебную группу ДГТУ</string>
+    <string name="widget_no_classes_title">Пар пока нет</string>
+    <string name="widget_no_classes_subtitle">В кэше нет предстоящих занятий</string>
+</resources>

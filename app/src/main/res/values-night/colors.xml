@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand DSTU MD3 Dark Widget Palette -->
+    <color name="widget_bg">#121417</color>
+    <color name="widget_border">#2E343E</color>
+    <color name="widget_card_primary">#1E2228</color>
+    <color name="widget_card_secondary">#181B20</color>
+    <color name="widget_chip_bg">#1B3B6F</color>
+    <color name="widget_chip_text">#DCE8FF</color>
+    <color name="widget_text_primary">#ECEDF0</color>
+    <color name="widget_text_secondary">#A5ABB8</color>
+    <color name="widget_text_muted">#7D8492</color>
+    <color name="widget_accent">#9CC0FF</color>
+    <color name="widget_progress_track">#2A313C</color>
+    <color name="widget_icon_tint">#A5ABB8</color>
+
+    <!-- Dynamic fallbacks (pre-API 31) -->
+    <color name="widget_dyn_bg">#121417</color>
+    <color name="widget_dyn_border">#2E343E</color>
+    <color name="widget_dyn_card_primary">#1E2228</color>
+    <color name="widget_dyn_card_secondary">#181B20</color>
+    <color name="widget_dyn_chip_bg">#1B3B6F</color>
+    <color name="widget_dyn_chip_text">#DCE8FF</color>
+    <color name="widget_dyn_text_primary">#ECEDF0</color>
+    <color name="widget_dyn_text_secondary">#A5ABB8</color>
+    <color name="widget_dyn_text_muted">#7D8492</color>
+    <color name="widget_dyn_accent">#9CC0FF</color>
+    <color name="widget_dyn_progress_track">#2A313C</color>
+    <color name="widget_dyn_icon_tint">#A5ABB8</color>
+
+    <!-- Lesson Type Stripe Colors (Dark) -->
+    <color name="lesson_lecture">#8AB4F8</color>
+    <color name="lesson_practice">#E5B567</color>
+    <color name="lesson_lab">#5EEAD4</color>
+    <color name="lesson_credit">#A5B4FC</color>
+    <color name="lesson_exam">#F28B82</color>
+    <color name="lesson_other">#9CA3AF</color>
+
+    <!-- App Theme Base Colors -->
+    <color name="window_bg">#121417</color>
+</resources>
